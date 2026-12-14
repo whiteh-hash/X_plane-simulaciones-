@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Vertil Flight</string>
+    <string name="subtitle_brand">FLY • EXPLORE • DISCOVER</string>
+    <string name="tagline_haiti">Una experiencia de vuelo realista en el corazón de Haití</string>
+    <string name="cd_aircraft_preview">Vista previa 3D de la aeronave seleccionada</string>
+    <string name="cd_haiti_radar">Mapa de navegación aérea de Haití</string>
+    <string name="cd_settings">Abrir configuración</string>
+    <string name="cd_stats">Abrir estadísticas del piloto</string>
+    <string name="cd_collapse_panel">Alternar panel inferior</string>
+    <string name="cd_pause">Pausar o reanudar vuelo</string>
+    <string name="cd_camera">Cambiar cámara</string>
+</resources>

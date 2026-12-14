@@ -1,0 +1,62 @@
+name: Android CI & APK Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download CC0 GLB flight and airport assets
+        run: |
+          mkdir -p app/src/main/assets/aircraft
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/bb1f5617d524125352d09a9f1883c434d0cd2de45f6b2ed1c8b3ee44b00ee15b -o app/src/main/assets/aircraft/high-wing-bush-plane.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/c73797aee6aa7ff82ee4f60dd23307197a4efd1f97f509e2fd9b7d53f19748ca -o app/src/main/assets/aircraft/vintage-propeller-airliner.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc -o app/src/main/assets/aircraft/commercial-passenger-airliner.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/fcbe275fef6c1ee96aa19c4251de4fb5fe7a9689a9b40f5948b271a5ba278cc7 -o app/src/main/assets/aircraft/regional-jet-airliner.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/3ff748b22f7e8c63afecdd97421bcf81c8d9490cd3100fcbd8b06037a730db85 -o app/src/main/assets/aircraft/airport-terminal.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/c9c9b1b9a43743bdd6a8a2b709f1251912cc5521fe824a6c489f9c107366b5d4 -o app/src/main/assets/aircraft/airport-control-tower.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/0a2d550bda23727dbfe230ea8859ae7fe8587d850e653f1fe4bcbc9f9b60f25f -o app/src/main/assets/aircraft/palm-tree.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/fef243ff8c6a6ea9d4664f84b8f5cdf6f5890de0badfde3a72678ba5e5950dde -o app/src/main/assets/aircraft/airliner-cockpit.glb
+
+      - name: Validate GLB integrity, meshes, and embedded textures
+        run: python3 tools/verify_glb_assets.py
+
+      - name: Run unit & Robolectric tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: Run Android Lint
+        run: ./gradlew --no-daemon :app:lintDebug
+
+      - name: Build Debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK and tag commit metadata
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK_PATH"
+          echo "Built commit: ${GITHUB_SHA}"
+          ls -lh "$APK_PATH"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VertilFlight-debug-apk-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

@@ -1,0 +1,6 @@
+{
+  "name": "Vertil Flight",
+  "description": "Simulador de vuelo 3D para Android ambientado en Haití con física aerodinámica, renderizado OpenGL ES 3.0 de modelos GLB, radar de navegación, misiones y audio procedural.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
